@@ -1,30 +1,19 @@
 <?php
 
-use App\Http\Controllers\Auth\Login;
-use App\Http\Controllers\Auth\Logout;
-use App\Http\Controllers\Auth\Register;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\PostController;
 
-Route::get('/', function () {
-    return view('components.chirp');
+Route::get('/', [PostController::class, 'index'])->name('home');
+
+Route::post('/register', [UserController::class, 'register']);
+Route::post('/login', [UserController::class, 'login']);
+Route::post('/logout', [UserController::class, 'logout']);
+
+// Post Routes
+Route::middleware('auth')->group(function () {
+    Route::post('/create-post', [PostController::class, 'store']);
+    Route::get('/edit-post/{post}', [PostController::class, 'edit']);
+    Route::put('/edit-post/{post}', [PostController::class, 'update']);
+    Route::delete('/delete-post/{post}', [PostController::class, 'destroy']);
 });
-
-Route::view('/register', 'auth.register')
-    ->middleware('guest')
-    ->name('register');
-
-Route::post('/register', Register::class)
-    ->middleware('guest');
-
-Route::view('/login', 'auth.login')
-    ->middleware('guest')
-    ->name('login');
-
-Route::post('/login', Login::class)
-    ->middleware('guest');
-
-// Logout route
-Route::post('/logout', Logout::class)
-    ->middleware('auth')
-    ->name('logout');
-    
